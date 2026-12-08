@@ -172,7 +172,7 @@ function fmtRupiah(v){ return 'Rp' + Number(v).toLocaleString('id-ID'); }
 const RULES = [
   { ids:['20d8ca04-4835-4aeb-97a3-2f9a3341256f'], names:['jasa pembuatan web app absensi guru'], price:799000, dom:'com' },
   { ids:['abf8924a-6726-4775-85ba-cd2f30431b5f'], names:['jasa pembuatan web app absensi digital instansi'], price:799000, dom:'com' },
-  { ids:['cb203d77-4aea-4337-8354-f26d5e9657a0'], price:949000, dom:'com' },    // Menu Resto QR - Fitur Khusus
+  { ids:['cb203d77-4aea-4337-8354-f26d5e9657a0'], price:1499000, dom:'com' },   // Menu Resto QR - Fitur Khusus
   { ids:['49f968be-0a69-4f9e-aba6-d2949827a226'], price:6749000, dom:'com' },   // Menu Resto QR - Fitur Komplit
   { ids:['15483ce5-4025-4d65-ae2a-86398dd79f79'], price:799000, dom:'webid' },  // Web App Laundry
   { names:['jasa pembuatan website donasi'], price:999000, dom:'com' },
@@ -244,7 +244,20 @@ function refreshJdCount(){
   ta.classList.remove('invalid');
 }
 
-// ---------- Cek format nomor WhatsApp (format saja, tanpa API) ----------
+// ---------- Cek format nomor WhatsApp (format & pola asal-asalan, tanpa API) ----------
+function isFakePattern(local){
+  if(/(\d)\1{5,}/.test(local)) return true;        // 6 angka sama berurutan: 111111
+  if(/(\d{2})\1{3,}/.test(local)) return true;     // pasangan berulang: 12121212
+  if(/(\d{4})\1/.test(local.slice(3))) return true; // blok berulang: 56785678
+  let up = 1, down = 1;
+  for(let i = 1; i < local.length; i++){
+    const diff = (Number(local[i]) - Number(local[i-1]) + 10) % 10;
+    up = diff === 1 ? up + 1 : 1;
+    down = diff === 9 ? down + 1 : 1;
+    if(up >= 7 || down >= 7) return true;           // urutan: 1234567 / 9876543
+  }
+  return false;
+}
 function normPhone(v){
   let d = String(v || '').replace(/\D/g, '');
   if(d.startsWith('62')) return d;
@@ -260,8 +273,9 @@ function checkWA(raw){
   if(!d.startsWith('628')) return { bad:true, msg:'Nomor harus nomor seluler Indonesia, diawali 08 atau +62 8.' };
   if(d.length < 11) return { bad:true, msg:'Nomor kurang ' + (11 - d.length) + ' digit. Periksa kembali.' };
   if(d.length > 14) return { bad:true, msg:'Nomor kelebihan ' + (d.length - 14) + ' digit. Periksa kembali.' };
-  if(/^(\d)\1+$/.test(d.slice(2))) return { bad:true, msg:'Nomor tidak valid. Periksa kembali.' };
   const local = d.slice(2);
+  if(!/^8[1235789][1-9]/.test(local)) return { bad:true, msg:'Awalan nomor tidak dikenali operator Indonesia. Periksa kembali.' };
+  if(isFakePattern(local)) return { bad:true, msg:'Nomor terlihat asal diisi. Masukkan nomor WhatsApp aktif Anda.' };
   return { ok:true, value:d, pretty:'+62 ' + local.slice(0,3) + '-' + local.slice(3,7) + '-' + local.slice(7) };
 }
 function refreshWAHint(){
@@ -270,7 +284,7 @@ function refreshWAHint(){
   const r = checkWA(el.value);
   el.classList.remove('invalid','valid');
   hint.className = 'hint';
-  if(r.empty){ hint.textContent = 'Contoh: 081234567890. Pastikan nomor aktif dan terhubung WhatsApp.'; return; }
+  if(r.empty){ hint.textContent = 'Awali dengan 08 atau +62. Pastikan nomor aktif dan terhubung WhatsApp.'; return; }
   if(r.bad){ el.classList.add('invalid'); hint.className = 'hint bad'; hint.textContent = r.msg; return; }
   el.classList.add('valid'); hint.className = 'hint ok'; hint.textContent = '✓ Format nomor benar: ' + r.pretty;
 }
