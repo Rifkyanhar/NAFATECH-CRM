@@ -140,7 +140,7 @@ async function loadReferenceData(){
     return `<option value="${s.id}" data-hours="${s.default_hours}">${s.name} — ${fmtRupiah(price)}</option>`;
   }).join('');
   const fLp = document.getElementById('f_lp');
-  fLp.innerHTML = LANDING_PAGES.filter(l=>l.active).map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
+  fLp.innerHTML = LANDING_PAGES.filter(l=>l.active).map(l=>`<option value="${l.id}">${escHtml(l.name)}</option>`).join('');
 
   function refreshTierOptions(){
     const serviceId = fService.value;
@@ -193,10 +193,10 @@ async function loadOrders(){
       <div class="ticket current">
         <div class="ticket-number">#${current.queue_number}</div>
         <div class="ticket-body">
-          <div class="title">${current.customer_name} — ${serviceName(current.service_type_id)}</div>
-          <div class="meta">Sumber: ${lpName(current.landing_page_id)} · Kontak: ${current.contact || '-'}</div>
+          <div class="title">${escHtml(current.customer_name)} — ${serviceName(current.service_type_id)}</div>
+          <div class="meta">Sumber: ${lpName(current.landing_page_id)} · Kontak: ${escHtml(current.contact || '-')}</div>
           <div class="meta">Mulai: ${fmtDateTime(current.started_at)} · Target selesai: ${fmtDateTime(deadline.toISOString())}</div>
-          ${current.notes ? `<div class="meta" style="white-space:pre-wrap;">📝 Catatan customer: ${current.notes}</div>` : ''}
+          ${current.notes ? `<div class="meta" style="white-space:pre-wrap;">📝 Catatan customer: ${escHtml(current.notes)}</div>` : ''}
           <div class="meta">Harga: ${fmtRupiah(current.price)} · Pembayaran: <span class="badge ${paymentBadgeClass(current.payment_status)}">${paymentLabel(current.payment_status)}</span></div>
           ${paymentProofHTML(current)}
         </div>
@@ -219,9 +219,9 @@ async function loadOrders(){
       <div class="ticket">
         <div class="ticket-number">#${o.queue_number}</div>
         <div class="ticket-body">
-          <div class="title">${o.customer_name} — ${serviceName(o.service_type_id)}</div>
+          <div class="title">${escHtml(o.customer_name)} — ${serviceName(o.service_type_id)}</div>
           <div class="meta">Masuk: ${fmtDateTime(o.created_at)} · Sumber: ${lpName(o.landing_page_id)} · Estimasi: ${o.estimated_hours} jam</div>
-          ${o.notes ? `<div class="meta" style="white-space:pre-wrap;">📝 Catatan customer: ${o.notes}</div>` : ''}
+          ${o.notes ? `<div class="meta" style="white-space:pre-wrap;">📝 Catatan customer: ${escHtml(o.notes)}</div>` : ''}
           <div class="meta">Harga: ${fmtRupiah(o.price)} · Pembayaran: <span class="badge ${paymentBadgeClass(o.payment_status)}">${paymentLabel(o.payment_status)}</span></div>
           ${paymentProofHTML(o)}
         </div>
@@ -307,7 +307,7 @@ async function loadCompleted(){
   tbody.innerHTML = data.map(o => `
     <tr>
       <td class="mono">#${o.queue_number}</td>
-      <td>${o.customer_name}</td>
+      <td>${escHtml(o.customer_name)}</td>
       <td>${serviceName(o.service_type_id)}</td>
       <td>${lpName(o.landing_page_id)}</td>
       <td>${fmtDateTime(o.created_at)}</td>
@@ -317,7 +317,7 @@ async function loadCompleted(){
       <td><span class="badge ${paymentBadgeClass(o.payment_status)}">${paymentLabel(o.payment_status)}</span></td>
       <td style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
         ${(o.payment_status !== 'paid' && !o.payment_proof) ? `<button class="btn btn-ghost btn-sm" onclick="generateInvoice('${o.id}')">Buat tagihan</button>` : ''}
-        ${o.payment_proof ? `<img class="proof-thumb" src="${o.payment_proof}" onclick="window.open('${o.payment_proof}','_blank')" title="${o.payment_sender_name||''} · ${o.payment_sender_bank||''}">` : ''}
+        ${o.payment_proof ? `<img class="proof-thumb" src="${safeImg(o.payment_proof)}" onclick="window.open(this.src,'_blank')" title="${escHtml(o.payment_sender_name||'')} · ${escHtml(o.payment_sender_bank||'')}">` : ''}
         ${o.payment_status==='verifying' ? `<button class="btn btn-primary btn-sm" onclick="verifyManualPayment('${o.id}')">✅ Tandai Lunas</button>` : ''}
         <button class="btn btn-ghost btn-sm" onclick="openAttachments('${o.id}')">📎 Lampiran</button>
         ${feedbackButtonHTML(o)}
@@ -348,9 +348,9 @@ function paymentProofHTML(o){
   if(!o.payment_proof) return '';
   return `
     <div class="proof-box">
-      <img class="proof-thumb" src="${o.payment_proof}" onclick="window.open('${o.payment_proof}','_blank')" title="Klik untuk lihat ukuran penuh">
+      <img class="proof-thumb" src="${safeImg(o.payment_proof)}" onclick="window.open(this.src,'_blank')" title="Klik untuk lihat ukuran penuh">
       <div class="proof-meta">
-        <div><b>${o.payment_sender_name||'-'}</b> · ${o.payment_sender_bank||'-'}</div>
+        <div><b>${escHtml(o.payment_sender_name||'-')}</b> · ${escHtml(o.payment_sender_bank||'-')}</div>
         <div class="text-dim">Nominal diklaim: ${fmtRupiah(o.payment_amount)}</div>
         <div class="text-dim">Dikirim: ${fmtDateTime(o.payment_submitted_at)}</div>
       </div>
@@ -469,7 +469,7 @@ async function loadSubscriptions(){
     return `
     <tr>
       <td>${productLabel(s.product_key)}</td>
-      <td>${s.customer_name || s.customer_id}<div class="text-dim" style="font-size:.75rem">${s.customer_id}</div></td>
+      <td>${escHtml(s.customer_name || s.customer_id)}<div class="text-dim" style="font-size:.75rem">${escHtml(s.customer_id)}</div></td>
       <td>${s.subscribed_at ? fmtDateTime(s.subscribed_at) : '-'}</td>
       <td>${sisa}</td>
       <td><span class="badge ${s.active ? 'done' : 'waiting'}">${s.active ? 'Aktif' : 'Nonaktif'}</span></td>
@@ -550,10 +550,10 @@ function renderChatThreadList(){
     const unread = t.messages.filter(m=>m.sender==='customer' && !m.read_by_admin).length;
     const isActive = ACTIVE_THREAD && ACTIVE_THREAD.product_key===t.product_key && ACTIVE_THREAD.customer_id===t.customer_id;
     return `
-    <button class="chat-thread-item ${isActive?'active':''}" onclick="openChatThread('${t.product_key}','${t.customer_id}')">
-      <div class="tname">${t.customer_name || t.customer_id} ${unread ? '<span class="tdot"></span>' : ''}</div>
+    <button class="chat-thread-item ${isActive?'active':''}" data-p="${escHtml(t.product_key)}" data-c="${escHtml(t.customer_id)}" onclick="openChatThread(this.dataset.p, this.dataset.c)">
+      <div class="tname">${escHtml(t.customer_name || t.customer_id)} ${unread ? '<span class="tdot"></span>' : ''}</div>
       <div class="tproduct">${productLabel(t.product_key)}</div>
-      <div class="tpreview">${last.sender==='admin'?'Anda: ':''}${last.message}</div>
+      <div class="tpreview">${last.sender==='admin'?'Anda: ':''}${escHtml(last.message)}</div>
     </button>`;
   }).join('');
 }
@@ -582,12 +582,12 @@ function renderChatDetail(thread){
 
   box.innerHTML = `
     <div class="chat-detail-head">
-      <div class="dname">${thread.customer_name || thread.customer_id}</div>
+      <div class="dname">${escHtml(thread.customer_name || thread.customer_id)}</div>
       <div class="dproduct">${productLabel(thread.product_key)}</div>
     </div>
     <div class="chat-detail-body" id="chatDetailBody">
       ${thread.messages.map(m => `
-        <div class="chat-msg ${m.sender}">${m.message}<span class="mtime">${fmtDateTime(m.created_at)}</span></div>
+        <div class="chat-msg ${m.sender}">${escHtml(m.message)}<span class="mtime">${fmtDateTime(m.created_at)}</span></div>
       `).join('')}
     </div>
     <div class="chat-detail-input">
@@ -651,7 +651,7 @@ function setupChatRealtime(){
 async function loadAfterSales(){
   const { data: completedOrders } = await sb.from('orders').select('*').eq('status','done').order('completed_at', { ascending:false });
   const orderSelect = document.getElementById('as_order');
-  orderSelect.innerHTML = (completedOrders||[]).map(o => `<option value="${o.id}">#${o.queue_number} — ${o.customer_name} (${serviceName(o.service_type_id)})</option>`).join('');
+  orderSelect.innerHTML = (completedOrders||[]).map(o => `<option value="${o.id}">#${o.queue_number} — ${escHtml(o.customer_name)} (${serviceName(o.service_type_id)})</option>`).join('');
 
   const { data, error } = await sb.from('after_sales').select('*, orders(customer_name, queue_number)').order('reported_at', { ascending:false });
   const tbody = document.getElementById('afterSalesBody');
@@ -660,8 +660,8 @@ async function loadAfterSales(){
 
   tbody.innerHTML = data.map(t => `
     <tr>
-      <td>${t.orders ? '#'+t.orders.queue_number+' '+t.orders.customer_name : '-'}</td>
-      <td>${t.issue_type}${t.description ? '<div class="text-dim" style="font-size:.78rem">'+t.description+'</div>' : ''}</td>
+      <td>${t.orders ? '#'+t.orders.queue_number+' '+escHtml(t.orders.customer_name) : '-'}</td>
+      <td>${escHtml(t.issue_type)}${t.description ? '<div class="text-dim" style="font-size:.78rem">'+escHtml(t.description)+'</div>' : ''}</td>
       <td>${fmtDateTime(t.reported_at)}</td>
       <td><span class="badge ${t.status}">${t.status === 'resolved' ? 'Selesai' : (t.status === 'in_progress' ? 'Diproses' : 'Terbuka')}</span></td>
       <td>${fmtDateTime(t.resolved_at)}</td>
@@ -705,8 +705,8 @@ async function loadSettings(){
 
   document.getElementById('lpBody').innerHTML = LANDING_PAGES.map(l => `
     <tr>
-      <td>${l.name}</td>
-      <td>${l.url ? `<a href="${l.url}" target="_blank">${l.url}</a>` : '-'}</td>
+      <td>${escHtml(l.name)}</td>
+      <td>${l.url ? `<a href="${escHtml(l.url)}" target="_blank">${escHtml(l.url)}</a>` : '-'}</td>
       <td><span class="badge ${l.active ? 'done' : 'waiting'}">${l.active ? 'Aktif' : 'Nonaktif'}</span></td>
       <td><button class="btn btn-ghost btn-sm" onclick="toggleLp('${l.id}', ${l.active})">${l.active ? 'Nonaktifkan' : 'Aktifkan'}</button></td>
     </tr>`).join('');
@@ -810,6 +810,10 @@ let ATT_ORDER_ID = null;
 function escHtml(s){
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// Bukti transfer hanya boleh berupa tautan https atau gambar base64
+function safeImg(u){
+  return /^(https:\/\/|data:image\/)/i.test(u || '') ? escHtml(u) : '';
+}
 function fmtSize(b){
   if(!b) return '-';
   return b >= 1048576 ? (b/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB';
@@ -818,7 +822,7 @@ function fmtSize(b){
 async function openAttachments(orderId){
   ATT_ORDER_ID = orderId;
   const { data: o } = await sb.from('orders').select('queue_number, customer_name').eq('id', orderId).single();
-  document.getElementById('attTitle').textContent = o ? `#${o.queue_number} — ${o.customer_name}` : 'Order';
+  document.getElementById('attTitle').textContent = o ? `#${o.queue_number} — ${escHtml(o.customer_name)}` : 'Order';
   document.getElementById('attFile').value = '';
   document.getElementById('attOverlay').style.display = 'flex';
   await loadAttachments();
