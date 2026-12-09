@@ -478,11 +478,13 @@ async function submitOrder(){
   const original = btn.textContent;
   btn.disabled = true; btn.textContent = 'Mengirim...';
 
-  const { data, error } = await sb.from('orders').insert({
-    customer_name: payload.customer_name, contact: payload.contact, customer_email: payload.customer_email,
+  // ID dibuat di sini supaya browser tidak perlu membaca balik tabel orders
+  const orderId = crypto.randomUUID();
+  const { error } = await sb.from('orders').insert({
+    id: orderId, customer_name: payload.customer_name, contact: payload.contact, customer_email: payload.customer_email,
     service_type_id: payload.service_type_id, estimated_hours: payload.estimated_hours,
     notes: payload.notes, status: 'waiting', price: payload.price
-  }).select().single();
+  });
 
   if(error){
     msg.className = 'msg error';
@@ -517,7 +519,7 @@ async function submitOrder(){
         'Authorization': 'Bearer ' + window.NAFA_CONFIG.SUPABASE_ANON_KEY,
         'apikey': window.NAFA_CONFIG.SUPABASE_ANON_KEY
       },
-      body: JSON.stringify({ order_id: data.id })
+      body: JSON.stringify({ order_id: orderId })
     });
     const result = await res.json();
     if(result.redirect_url){ window.location.href = result.redirect_url; return; }
