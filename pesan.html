@@ -175,6 +175,7 @@ const RULES = [
   { ids:['cb203d77-4aea-4337-8354-f26d5e9657a0'], price:1499000, dom:'com' },   // Menu Resto QR - Fitur Khusus
   { ids:['49f968be-0a69-4f9e-aba6-d2949827a226'], price:6749000, dom:'com' },   // Menu Resto QR - Fitur Komplit
   { ids:['15483ce5-4025-4d65-ae2a-86398dd79f79'], price:799000, dom:'webid' },  // Web App Laundry
+  { names:['jasa tool konten ai content studio'], price:99000, dom:'webid' },
   { names:['jasa pembuatan website donasi'], price:999000, dom:'com' },
   { names:['jasa pembuatan website'], price:4899000, dom:'com' },
   { ids:['371cac60-413a-4698-8443-12113a869a65','6fc504f8-3a03-49f6-a79e-f9f82e58c266'], price:null, dom:'none' },
@@ -208,6 +209,9 @@ function templateFor(s){
   }
   if(/pwa/.test(n)){
     return 'Alamat web/sistem saya: https://... (pastikan sudah HTTPS).\n\nSaya ingin diubah menjadi aplikasi (PWA) dengan nama aplikasi: ... dan logo: (kirim lewat WhatsApp setelah order).\n\nCatatan tambahan: (misalnya perlu notifikasi pesan baru atau tidak).';
+  }
+  if(/tool konten ai/.test(n)){
+    return 'Nama domain .web.id yang saya inginkan: namausaha.web.id (bonus domain .web.id sudah termasuk dalam harga paket, berlaku 1 tahun).\n\nBidang usaha / topik konten saya: ...\n\nAI yang akan saya pakai: (Gemini / ChatGPT / Claude / lainnya, atau belum punya dan mohon dipandu).\n\nCatatan tambahan: ...';
   }
   const kepala = 'Saya ingin dibuatkan ' + shortName(s) + ' yang mempunyai fungsi: a) ..., b) ..., c) ..., d) ..., dan seterusnya.';
   if(dom === 'webid'){
