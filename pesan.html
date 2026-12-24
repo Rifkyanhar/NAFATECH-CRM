@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#FAF8F4" />
+<title>Pesan Layanan — NAFA Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF8F4; --panel:#FFFFFF; --panel-2:#F7F5F0; --line:rgba(20,33,74,.14);
+    --text:#14214A; --muted:#5E6685; --accent:#C2490F; --btn:#CF4A12;
+    --ok:#15803D; --err:#B91C1C; --peach:#FDEEE5; --wa:#15803D;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Manrope',-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 90px;-webkit-font-smoothing:antialiased;line-height:1.5;}
+  .wrap{max-width:480px;margin:0 auto;}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:20px;line-height:1.55;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,33,74,.04);}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);}
+  .promo-badge{display:inline-block;background:var(--peach);color:var(--accent);border:1px solid #F7CDB5;font-size:11px;font-weight:800;padding:4px 11px;border-radius:100px;margin-bottom:14px;}
+
+  /* ringkasan pesanan */
+  .sum-name{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;line-height:1.3;}
+  .sum-chip{display:inline-block;background:#E2F3E9;color:var(--ok);font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-top:4px;}
+  .sum-total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+  .sum-total span{font-size:13px;color:var(--muted);}
+  .sum-total b{font-size:22px;font-weight:800;color:var(--accent);}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:700;}
+  .field .req{color:var(--err);}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-family:inherit;
+    padding:12px 13px;border-radius:12px;font-size:15px;outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#E8682D;background:#fff;box-shadow:0 0 0 3px rgba(232,104,45,.15);}
+  .field input.invalid,.field textarea.invalid{border-color:var(--err);}
+  .field input.valid{border-color:var(--ok);}
+  .field textarea{min-height:190px;resize:vertical;line-height:1.55;}
+  .hint{font-size:12px;margin-top:6px;line-height:1.5;color:var(--muted);min-height:18px;}
+  .hint.ok{color:var(--ok);font-weight:600;}
+  .hint.bad{color:var(--err);font-weight:600;}
+  .hint a{color:var(--accent);font-weight:700;}
+  .jd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:12px;}
+  .jd-row button{background:none;border:none;color:var(--accent);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;}
+  .jd-count{color:var(--muted);font-weight:600;}
+  .jd-count.warn{color:var(--err);}
+
+  .ack{display:flex;gap:10px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:6px 0 16px;cursor:pointer;font-size:13.5px;line-height:1.55;}
+  .ack input{width:auto;margin-top:3px;flex:none;accent-color:var(--btn);}
+  .btn-submit{width:100%;background:var(--btn);color:#fff;border:none;border-radius:12px;font-family:inherit;padding:15px;font-size:15px;font-weight:800;cursor:pointer;}
+  .btn-submit:hover:not(:disabled){background:#B83F0D;}
+  .btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+  .secure{text-align:center;color:var(--muted);font-size:12px;margin-top:10px;}
+  .msg{font-size:13.5px;margin-top:12px;line-height:1.5;}
+  .msg.error{color:var(--err);}
+  .msg.success{color:var(--ok);}
+  .empty-state{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px;}
+  .hp-field{position:absolute !important;left:-9999px !important;top:-9999px !important;width:1px;height:1px;overflow:hidden;opacity:0;}
+
+  /* tombol WhatsApp melayang: ukuran tetap, tidak membesar di layar besar */
+  .wa-float{position:fixed;right:16px;bottom:16px;z-index:55;width:52px;height:52px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -8px rgba(21,128,61,.7);text-decoration:none;}
+  .wa-float svg{width:28px;height:28px;}
+  @media (min-width:768px){ .wa-float{right:24px;bottom:24px;width:56px;height:56px;} .wa-float svg{width:30px;height:30px;} }
+</style>
+<script src="https://nafatech.web.id/assets/meta-pixel.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div id="promoBadgeWrap"></div>
+  <h1>Pesan Layanan NAFA Tech</h1>
+  <p class="sub">Isi data di bawah, lalu lanjut ke pembayaran. Tim kami langsung memproses setelah pembayaran terkonfirmasi.</p>
+
+  <div id="formArea">
+    <div class="card" id="summaryCard" style="display:none;">
+      <div class="eyebrow">Pesanan Anda</div>
+      <div class="sum-name" id="sumName"></div>
+      <span class="sum-chip" id="sumChip" style="display:none;"></span>
+      <div class="sum-total"><span>Total</span><b id="sumTotal">Rp0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="field" id="serviceWrap" style="display:none;">
+        <label>Pilih Layanan</label>
+        <select id="p_service"></select>
+      </div>
+      <div class="msg error" id="serviceMismatchWarning" style="display:none;margin:0 0 14px;">
+        Layanan dari link yang Anda klik tidak ketemu otomatis. Mohon pilih layanan yang benar di bawah ini.
+      </div>
+
+      <div class="field">
+        <label for="p_customer">Nama lengkap <span class="req">*</span></label>
+        <input id="p_customer" placeholder="Nama lengkap" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="p_email">Alamat email <span class="req">*</span></label>
+        <input id="p_email" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com">
+        <div class="hint">Dipakai untuk masuk ke Member Area dan memantau progress pesanan.</div>
+      </div>
+      <div class="field">
+        <label for="p_contact">Nomor WhatsApp <span class="req">*</span></label>
+        <input id="p_contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
+        <div class="hint" id="waHint"></div>
+      </div>
+      <div class="field">
+        <label for="p_notes">Job description <span class="req">*</span></label>
+        <textarea id="p_notes"></textarea>
+        <div class="jd-row">
+          <button type="button" id="jdClear">Hapus contoh teks</button>
+          <span class="jd-count" id="jdCount">0 / 500 kata</span>
+        </div>
+        <div class="hint" id="jdHint">Ganti contoh di atas dengan kebutuhan Anda. Maksimal 500 kata. Bila masih kurang, ceritakan lewat <a id="jdWa" href="#" target="_blank" rel="noopener">WhatsApp</a>.</div>
+      </div>
+
+      <div class="hp-field" aria-hidden="true">
+        <label for="o_website">Website</label>
+        <input type="text" id="o_website" name="o_website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="p_promo">Kode promo (opsional)</label>
+        <input id="p_promo" placeholder="Masukkan kode promo" autocomplete="off" autocapitalize="characters">
+        <div class="hint" id="promoHint"></div>
+      </div>
+
+      <label class="ack">
+        <input type="checkbox" id="p_ack">
+        <span>Data yang sudah saya isi adalah benar adanya dan siap untuk melanjutkan ke pembayaran.</span>
+      </label>
+
+      <button class="btn-submit" id="submitBtn">Bayar Sekarang</button>
+      <div class="secure">Pembayaran aman via Midtrans · Pesanan diproses setelah pembayaran</div>
+      <div class="msg" id="formMsg"></div>
+    </div>
+  </div>
+</div>
+
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp NAFA Tech">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="assets/config.js"></script>
+<script>
+const sb = window.supabase.createClient(window.NAFA_CONFIG.SUPABASE_URL, window.NAFA_CONFIG.SUPABASE_ANON_KEY);
+if (window.emailjs && window.NAFA_CONFIG.EMAILJS_PUBLIC_KEY) emailjs.init(window.NAFA_CONFIG.EMAILJS_PUBLIC_KEY);
+
+const WA_NUMBER = '6285290078889';
+const WA_LINK = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('Hai kak, saya membutuhkan info tentang [ .... ] mohon dibantu ya.');
+document.getElementById('waFloat').href = WA_LINK;
+document.getElementById('jdWa').href = WA_LINK;
+
+const MAX_WORDS = 500;
+const MIN_WORDS = 5;
+const PAGE_LOADED_AT = Date.now();
+const MIN_FILL_TIME_MS = 3000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// ---------- Kode promo (samakan dengan promo.sql dan promo.js) ----------
+const PROMO = { kode:'PROMO25DES', diskon:0.25, mulai:'2026-12-24T00:00:00+07:00', selesai:'2026-12-31T23:59:59+07:00' };
+function promoInfo(s){
+  const base = finalPrice(s);
+  const code = document.getElementById('p_promo').value.trim().toUpperCase();
+  const now = Date.now();
+  const applied = !!base && !s.is_promo_scheduled && code === PROMO.kode && now >= Date.parse(PROMO.mulai) && now <= Date.parse(PROMO.selesai);
+  return { base, code, applied, total: applied ? Math.round(base * (1 - PROMO.diskon)) : base };
+}
+function refreshPrice(){
+  const hint = document.getElementById('promoHint');
+  hint.className = 'hint'; hint.textContent = '';
+  if(!CURRENT) return;
+  const p = promoInfo(CURRENT);
+  document.getElementById('sumTotal').textContent = p.total ? fmtRupiah(p.total) : 'Konsultasi';
+  if(p.applied){ hint.className = 'hint ok'; hint.textContent = 'Diskon 25%: hemat ' + fmtRupiah(p.base - p.total) + ' (harga normal ' + fmtRupiah(p.base) + ').'; }
+  else if(p.code){ hint.className = 'hint bad'; hint.textContent = 'Kode tidak berlaku untuk pesanan ini.'; }
+}
+
+let SERVICE_TYPES = [];
+let CURRENT = null;      // layanan terpilih
+let TEMPLATE_TEXT = '';  // contoh teks job description yang sedang tampil
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(s){ return (s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function fmtRupiah(v){ return 'Rp' + Number(v).toLocaleString('id-ID'); }
+
+// ---------- Harga final & jenis domain per layanan ----------
+// price  : harga akhir (sudah termasuk domain). Kosongkan (null) untuk memakai harga dari database.
+// dom    : 'com'   = bonus domain .com / .id 1 tahun
+//          'webid' = bonus domain .web.id 1 tahun
+//          'none'  = tanpa domain
+// Urutan penting: aturan paling atas dicek lebih dulu.
+const RULES = [
+  { ids:['20d8ca04-4835-4aeb-97a3-2f9a3341256f'], names:['jasa pembuatan web app absensi guru'], price:799000, dom:'com' },
+  { ids:['abf8924a-6726-4775-85ba-cd2f30431b5f'], names:['jasa pembuatan web app absensi digital instansi'], price:799000, dom:'com' },
+  { ids:['cb203d77-4aea-4337-8354-f26d5e9657a0'], price:1499000, dom:'com' },   // Menu Resto QR - Fitur Khusus
+  { ids:['49f968be-0a69-4f9e-aba6-d2949827a226'], price:6749000, dom:'com' },   // Menu Resto QR - Fitur Komplit
+  { ids:['15483ce5-4025-4d65-ae2a-86398dd79f79'], price:799000, dom:'webid' },  // Web App Laundry
+  { names:['jasa tool konten ai content studio'], price:99000, dom:'webid' },
+  { names:['jasa pembuatan website donasi'], price:999000, dom:'com' },
+  { names:['jasa pembuatan website'], price:4899000, dom:'com' },
+  { ids:['371cac60-413a-4698-8443-12113a869a65','6fc504f8-3a03-49f6-a79e-f9f82e58c266'], price:null, dom:'none' },
+  { names:['jasa perbaikan & optimasi sistem (debugging)'], price:null, dom:'none' }
+];
+function ruleFor(s){
+  if(!s) return { price:null, dom:'none' };
+  const n = norm(s.name);
+  return RULES.find(r => (r.ids && r.ids.includes(s.id)) || (r.names && r.names.includes(n))) || { price:null, dom:'none' };
+}
+function dbPrice(s){ return s.is_promo_scheduled ? s.promo_price : s.default_price; }
+function finalPrice(s){
+  const r = ruleFor(s);
+  if(r.price != null && !s.is_promo_scheduled) return r.price;
+  const p = Number(dbPrice(s));
+  return p > 0 ? p : null;   // null = konsultasi (tanpa pembayaran)
+}
+function domLabel(dom){
+  if(dom === 'com') return 'Sudah termasuk domain .com / .id (1 tahun)';
+  if(dom === 'webid') return 'Sudah termasuk domain .web.id (1 tahun)';
+  return '';
+}
+
+// ---------- Contoh teks job description ----------
+function shortName(s){ return s.name.replace(/^jasa\s+(pembuatan\s+)?/i, '').replace(/^web app\s+/i, 'web app ').trim(); }
+function templateFor(s){
+  const dom = ruleFor(s).dom;
+  const n = norm(s.name);
+  if(/perbaikan/.test(n)){
+    return 'Sistem saya mengalami masalah: (jelaskan error/gejalanya, kapan mulai terjadi, dan bagian mana yang bermasalah).\n\nSistem yang dipakai: (contoh: web app / CRM / WhatsApp API / Cloudflare Workers / Supabase).\n\nCatatan: jangan menulis password, API key, atau token di sini. Akses akan kami minta lewat cara yang aman setelah pesanan masuk.';
+  }
+  if(/pwa/.test(n)){
+    return 'Alamat web/sistem saya: https://... (pastikan sudah HTTPS).\n\nSaya ingin diubah menjadi aplikasi (PWA) dengan nama aplikasi: ... dan logo: (kirim lewat WhatsApp setelah order).\n\nCatatan tambahan: (misalnya perlu notifikasi pesan baru atau tidak).';
+  }
+  if(/tool konten ai/.test(n)){
+    return 'Nama domain .web.id yang saya inginkan: namausaha.web.id (bonus domain .web.id sudah termasuk dalam harga paket, berlaku 1 tahun).\n\nBidang usaha / topik konten saya: ...\n\nAI yang akan saya pakai: (Gemini / ChatGPT / Claude / lainnya, atau belum punya dan mohon dipandu).\n\nCatatan tambahan: ...';
+  }
+  const kepala = 'Saya ingin dibuatkan ' + shortName(s) + ' yang mempunyai fungsi: a) ..., b) ..., c) ..., d) ..., dan seterusnya.';
+  if(dom === 'webid'){
+    return kepala + '\n\nNama domain yang saya inginkan: namausaha.web.id (bonus domain .web.id sudah termasuk dalam harga paket, berlaku 1 tahun).\n\nCatatan tambahan: ...';
+  }
+  if(dom === 'com'){
+    return kepala + '\n\nNama domain yang saya inginkan: namausaha.com atau namausaha.id (bonus domain sudah termasuk dalam harga paket, berlaku 1 tahun).\n\nCatatan tambahan: ...';
+  }
+  return kepala + '\n\nCatatan tambahan: ...';
+}
+function wordCount(t){ return t.trim() ? t.trim().split(/\s+/).filter(Boolean).length : 0; }
+
+function refreshJdCount(){
+  const ta = document.getElementById('p_notes');
+  let words = wordCount(ta.value);
+  const hint = document.getElementById('jdHint');
+  if(words > MAX_WORDS){
+    // potong otomatis ke 500 kata, arahkan ke WhatsApp untuk sisanya
+    const parts = ta.value.trim().split(/\s+/).slice(0, MAX_WORDS);
+    ta.value = parts.join(' ');
+    words = MAX_WORDS;
+    hint.className = 'hint bad';
+    hint.innerHTML = 'Batas 500 kata tercapai. Untuk melanjutkan cerita kebutuhan Anda, silakan hubungi kami lewat <a href="' + WA_LINK + '" target="_blank" rel="noopener">WhatsApp</a>.';
+  } else if(words === MAX_WORDS){
+    hint.className = 'hint bad';
+    hint.innerHTML = 'Batas 500 kata tercapai. Bila belum selesai, lanjutkan lewat <a href="' + WA_LINK + '" target="_blank" rel="noopener">WhatsApp</a>.';
+  } else {
+    hint.className = 'hint';
+    hint.innerHTML = 'Ganti contoh di atas dengan kebutuhan Anda. Maksimal 500 kata. Bila masih kurang, ceritakan lewat <a href="' + WA_LINK + '" target="_blank" rel="noopener">WhatsApp</a>.';
+  }
+  const c = document.getElementById('jdCount');
+  c.textContent = words + ' / ' + MAX_WORDS + ' kata';
+  c.classList.toggle('warn', words >= MAX_WORDS);
+  ta.classList.remove('invalid');
+}
+
+// ---------- Cek format nomor WhatsApp (format saja, tanpa API) ----------
+// Awalan nomor seluler Indonesia (tanpa angka 0), dari operator yang masih aktif.
+// Telkomsel, Indosat, XL/Axis, Tri, Smartfren, by.U.
+const VALID_PREFIXES = [
+  '811','812','813','821','822','823','851','852','853',
+  '814','815','816','855','856','857','858',
+  '817','818','819','859','877','878','831','832','833','838',
+  '895','896','897','898','899',
+  '881','882','883','884','885','886','887','888','889'
+];
+// Deteksi angka berurutan seperti 12345678 atau 98765432 (tanda nomor asal ketik)
+function isSequence(t){
+  if(t.length < 6) return false;
+  let up = 1, down = 1;
+  for(let i = 1; i < t.length; i++){
+    const diff = Number(t[i]) - Number(t[i-1]);
+    up = (diff === 1) ? up + 1 : 1;
+    down = (diff === -1) ? down + 1 : 1;
+    if(up >= 6 || down >= 6) return true;
+  }
+  return false;
+}
+function normPhone(v){
+  let d = String(v || '').replace(/\D/g, '');
+  if(d.startsWith('62')) return d;
+  if(d.startsWith('0')) return '62' + d.slice(1);
+  if(d.startsWith('8')) return '62' + d;
+  return d;
+}
+function checkWA(raw){
+  const v = String(raw || '').trim();
+  if(!v) return { empty:true };
+  if(/[^\d\s+\-().]/.test(v)) return { bad:true, msg:'Nomor hanya boleh berisi angka.' };
+  const d = normPhone(v);
+  if(!d.startsWith('628')) return { bad:true, msg:'Nomor harus nomor seluler Indonesia, diawali 08 atau +62 8.' };
+  if(d.length < 11) return { bad:true, msg:'Nomor kurang ' + (11 - d.length) + ' digit. Periksa kembali.' };
+  if(d.length > 14) return { bad:true, msg:'Nomor kelebihan ' + (d.length - 14) + ' digit. Periksa kembali.' };
+  const local = d.slice(2);
+  const prefix = local.slice(0,3);
+  if(!VALID_PREFIXES.includes(prefix)) return { bad:true, msg:'Awalan 0' + prefix + ' bukan nomor seluler Indonesia yang dikenal. Periksa kembali.' };
+  const tail = local.slice(3);
+  if(/(\d)\1{5,}/.test(tail)) return { bad:true, msg:'Nomor berisi angka berulang. Periksa kembali.' };
+  if(isSequence(tail)) return { bad:true, msg:'Nomor berisi angka berurutan. Periksa kembali.' };
+  return { ok:true, value:d, pretty:'+62 ' + local.slice(0,3) + '-' + local.slice(3,7) + '-' + local.slice(7) };
+}
+function refreshWAHint(){
+  const el = document.getElementById('p_contact');
+  const hint = document.getElementById('waHint');
+  const r = checkWA(el.value);
+  el.classList.remove('invalid','valid');
+  hint.className = 'hint';
+  if(r.empty){ hint.textContent = 'Contoh: 0812xxxxxxxx. Pastikan nomor aktif dan terhubung WhatsApp.'; return; }
+  if(r.bad){ el.classList.add('invalid'); hint.className = 'hint bad'; hint.textContent = r.msg; return; }
+  el.classList.add('valid'); hint.className = 'hint ok'; hint.textContent = '✓ Format nomor benar: ' + r.pretty;
+}
+
+// ---------- Layanan ----------
+function getVisibleServiceTypes(){
+  const today = new Date().getDate();
+  const consult = s => !(Number(dbPrice(s)) > 0);
+  const activePromo = SERVICE_TYPES.filter(s => s.active && s.is_promo_scheduled && today >= s.promo_day_start && today <= s.promo_day_end);
+  const alwaysVisible = SERVICE_TYPES.filter(s => s.active && consult(s));
+  const dedupe = a => Array.from(new Map(a.map(s => [s.id, s])).values());
+  if(activePromo.length) return dedupe([...activePromo, ...alwaysVisible]);
+  return dedupe([...SERVICE_TYPES.filter(s => s.active && !s.is_promo_scheduled && !consult(s)), ...alwaysVisible]);
+}
+
+function applyService(s){
+  CURRENT = s || null;
+  const card = document.getElementById('summaryCard');
+  const ta = document.getElementById('p_notes');
+  if(!s){ card.style.display = 'none'; return; }
+  const price = finalPrice(s);
+  const dom = ruleFor(s).dom;
+  document.getElementById('sumName').textContent = s.name;
+  const chip = document.getElementById('sumChip');
+  chip.style.display = domLabel(dom) ? '' : 'none';
+  chip.textContent = domLabel(dom);
+  refreshPrice();
+  card.style.display = '';
+  document.getElementById('submitBtn').textContent = price ? 'Bayar Sekarang' : 'Kirim Pesanan';
+  // ganti contoh teks hanya bila isi masih contoh lama / kosong
+  const newTpl = templateFor(s);
+  if(!ta.value.trim() || ta.value.trim() === TEMPLATE_TEXT.trim()){
+    ta.value = newTpl;
+  }
+  TEMPLATE_TEXT = newTpl;
+  refreshJdCount();
+  if(window.nafaTrack){
+    window.nafaTrack('ViewContent', { content_name:s.name, content_ids:[s.id], content_type:'product', value:price || 0, currency:'IDR' }, 'vc:' + s.id);
+  }
+}
+
+async function loadServices(){
+  const { data, error } = await sb.from('service_types').select('*').order('created_at');
+  if(error){
+    document.getElementById('formArea').innerHTML = '<div class="empty-state">Gagal memuat daftar layanan. Coba refresh halaman ini.</div>';
+    return;
+  }
+  SERVICE_TYPES = data || [];
+  const visible = getVisibleServiceTypes();
+  if(visible.some(s => s.is_promo_scheduled)){
+    document.getElementById('promoBadgeWrap').innerHTML = '<div class="promo-badge">🔥 PROMO AKTIF SAMPAI TANGGAL 15</div>';
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const idParam = params.get('service_id');
+  const nameParam = norm(params.get('layanan'));
+  const active = SERVICE_TYPES.filter(s => s.active);
+  let match = null;
+  if(idParam) match = active.find(s => s.id === idParam);
+  if(!match && nameParam) match = active.find(s => norm(s.name) === nameParam);
+
+  const select = document.getElementById('p_service');
+  if(match){
+    // layanan dikunci dari halaman asal: dropdown disembunyikan, cukup ringkasan pesanan
+    select.innerHTML = '<option value="' + esc(match.id) + '">' + esc(match.name) + '</option>';
+    select.value = match.id;
+    applyService(match);
+  } else {
+    if(idParam || nameParam) document.getElementById('serviceMismatchWarning').style.display = 'block';
+    if(!visible.length){
+      document.getElementById('formArea').innerHTML = '<div class="empty-state">Belum ada layanan yang bisa dipesan saat ini. Silakan hubungi kami lewat WhatsApp.</div>';
+      return;
+    }
+    select.innerHTML = visible.map(s => {
+      const p = finalPrice(s);
+      return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — ' + (p ? fmtRupiah(p) : 'Konsultasi') + '</option>';
+    }).join('');
+    document.getElementById('serviceWrap').style.display = '';
+    select.addEventListener('change', () => applyService(SERVICE_TYPES.find(s => s.id === select.value)));
+    applyService(SERVICE_TYPES.find(s => s.id === select.value));
+  }
+}
+
+// ---------- Event input ----------
+document.getElementById('p_contact').addEventListener('input', refreshWAHint);
+document.getElementById('p_email').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  e.target.classList.toggle('invalid', v !== '' && !EMAIL_PATTERN.test(v));
+});
+document.getElementById('p_notes').addEventListener('input', refreshJdCount);
+document.getElementById('jdClear').addEventListener('click', () => {
+  const ta = document.getElementById('p_notes');
+  ta.value = '';
+  refreshJdCount();
+  ta.focus();
+});
+refreshWAHint();
+document.getElementById('p_promo').addEventListener('input', refreshPrice);
+document.getElementById('p_promo').value = new URLSearchParams(location.search).get('promo') || '';
+
+// ---------- Notifikasi email ke tim ----------
+async function sendEmailNotification(o){
+  if(!window.emailjs || !window.NAFA_CONFIG.EMAILJS_SERVICE_ID) return;
+  try{
+    await emailjs.send(window.NAFA_CONFIG.EMAILJS_SERVICE_ID, window.NAFA_CONFIG.EMAILJS_TEMPLATE_ID, {
+      to_email: window.NAFA_CONFIG.NOTIF_EMAIL,
+      customer_name: o.customer_name, contact: o.contact, customer_email: o.customer_email,
+      service_name: o.serviceName, notes: o.notes || '-', price: o.price ? fmtRupiah(o.price) : 'Konsultasi'
+    });
+  }catch(err){ console.error('Gagal mengirim notifikasi email:', err); }
+}
+
+function fail(msg, focusId){
+  const m = document.getElementById('formMsg');
+  m.className = 'msg error';
+  m.textContent = msg;
+  if(focusId){
+    const el = document.getElementById(focusId);
+    if(el){ el.focus(); el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+  }
+  return null;
+}
+
+function validateForm(){
+  document.getElementById('formMsg').className = 'msg';
+  document.getElementById('formMsg').textContent = '';
+  if(!CURRENT) return fail('Layanan belum dipilih. Coba refresh halaman.');
+
+  const customer_name = document.getElementById('p_customer').value.trim();
+  if(customer_name.length < 2) return fail('Nama lengkap wajib diisi.', 'p_customer');
+
+  const customer_email = document.getElementById('p_email').value.trim().toLowerCase();
+  if(!customer_email) return fail('Alamat email wajib diisi.', 'p_email');
+  if(!EMAIL_PATTERN.test(customer_email)){
+    document.getElementById('p_email').classList.add('invalid');
+    return fail('Format email belum benar. Contoh: nama@email.com', 'p_email');
+  }
+
+  const wa = checkWA(document.getElementById('p_contact').value);
+  if(wa.empty) return fail('Nomor WhatsApp wajib diisi.', 'p_contact');
+  if(wa.bad) return fail(wa.msg, 'p_contact');
+
+  const ta = document.getElementById('p_notes');
+  const notes = ta.value.trim();
+  const words = wordCount(notes);
+  if(!notes) { ta.classList.add('invalid'); return fail('Job description wajib diisi. Ceritakan kebutuhan Anda.', 'p_notes'); }
+  if(notes === TEMPLATE_TEXT.trim()){
+    ta.classList.add('invalid');
+    return fail('Job description masih berisi contoh teks. Mohon ganti dengan kebutuhan Anda yang sebenarnya.', 'p_notes');
+  }
+  if(words < MIN_WORDS){
+    ta.classList.add('invalid');
+    return fail('Job description terlalu singkat. Mohon jelaskan kebutuhan Anda minimal ' + MIN_WORDS + ' kata.', 'p_notes');
+  }
+  if(words > MAX_WORDS){
+    ta.classList.add('invalid');
+    return fail('Job description maksimal ' + MAX_WORDS + ' kata. Lanjutkan lewat WhatsApp.', 'p_notes');
+  }
+
+  if(!document.getElementById('p_ack').checked) return fail('Mohon centang pernyataan bahwa data yang diisi sudah benar.', 'p_ack');
+
+  const promo = promoInfo(CURRENT);
+  if(promo.code && !promo.applied) return fail('Kode promo tidak berlaku. Perbaiki atau kosongkan.', 'p_promo');
+  const price = promo.total;
+  const dom = ruleFor(CURRENT).dom;
+  let finalNotes = notes;
+  if(dom === 'com') finalNotes += '\n\n— Harga paket sudah termasuk bonus domain .com / .id (1 tahun). Nama domain yang diinginkan ada di job description di atas. —';
+  if(dom === 'webid') finalNotes += '\n\n— Harga paket sudah termasuk bonus domain .web.id (1 tahun). Nama domain yang diinginkan ada di job description di atas. —';
+
+  return {
+    isConsult: !price, serviceName: CURRENT.name,
+    customer_name, contact: wa.value, customer_email,
+    service_type_id: CURRENT.id, estimated_hours: CURRENT.default_hours,
+    notes: finalNotes, price, promo_code: promo.applied ? promo.code : null
+  };
+}
+
+async function submitOrder(){
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('formMsg');
+  if(btn.disabled) return;
+
+  // honeypot: bot yang mengisi kolom tersembunyi dibuat seolah berhasil
+  if(document.getElementById('o_website').value.trim() !== ''){
+    msg.className = 'msg success'; msg.textContent = 'Pesanan terkirim.';
+    return;
+  }
+  if(Date.now() - PAGE_LOADED_AT < MIN_FILL_TIME_MS){
+    return fail('Mohon periksa kembali isian Anda, lalu coba lagi.');
+  }
+
+  const payload = validateForm();
+  if(!payload) return;
+
+  const original = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Mengirim...';
+
+  const { data, error } = await sb.from('orders').insert({
+    customer_name: payload.customer_name, contact: payload.contact, customer_email: payload.customer_email,
+    service_type_id: payload.service_type_id, estimated_hours: payload.estimated_hours,
+    notes: payload.notes, status: 'waiting', price: payload.price,
+    ...(payload.promo_code ? { promo_code: payload.promo_code } : {})
+  }).select().single();
+
+  if(error){
+    msg.className = 'msg error';
+    msg.textContent = 'Gagal mengirim pesanan: ' + error.message;
+    btn.disabled = false; btn.textContent = original;
+    return;
+  }
+
+  if(data.price != null) payload.price = Number(data.price);
+  sendEmailNotification(payload);
+
+  if(window.nafaTrack){
+    const item = { content_name: payload.serviceName, content_ids: [payload.service_type_id], content_type: 'product' };
+    if(payload.isConsult) window.nafaTrack('Lead', item);
+    else window.nafaTrack('InitiateCheckout', { ...item, value: Number(payload.price) || 0, currency: 'IDR' });
+  }
+
+  if(payload.isConsult){
+    // Pelanggan diminta mengirim kode pesanan dari WhatsApp-nya sendiri.
+    // Pesan yang masuk membuktikan nomor itu asli dan aktif.
+    const code = String(data.id).slice(0,8).toUpperCase();
+    const confirmText = 'Halo NAFA Tech, saya ' + payload.customer_name + '. Konfirmasi pesanan ' + code + ' (' + payload.serviceName + ').';
+    const confirmLink = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(confirmText);
+    document.getElementById('formArea').innerHTML =
+      '<div class="card"><div class="empty-state" style="color:var(--text);">✅ <b>Pesanan tersimpan.</b><br><br>Langkah terakhir: ketuk tombol di bawah untuk mengirim konfirmasi dari WhatsApp Anda. Pesanan baru kami proses setelah pesan konfirmasi masuk.<br><br>Kode pesanan: <b>' + esc(code) + '</b><br><br>' +
+      '<a class="btn-submit" style="display:block;text-decoration:none;background:var(--wa);" href="' + esc(confirmLink) + '" target="_blank" rel="noopener">Konfirmasi via WhatsApp</a>' +
+      '<br>Daftar di Member Area dengan email <b>' + esc(payload.customer_email) + '</b> untuk memantau progress pesanan.</div></div>';
+    return;
+  }
+
+  msg.className = 'msg success';
+  msg.textContent = 'Pesanan diterima! Mengarahkan ke halaman pembayaran...';
+  btn.textContent = 'Menuju pembayaran...';
+
+  try{
+    const res = await fetch(window.NAFA_CONFIG.SUPABASE_URL + '/functions/v1/create-payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + window.NAFA_CONFIG.SUPABASE_ANON_KEY,
+        'apikey': window.NAFA_CONFIG.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ order_id: data.id })
+    });
+    const result = await res.json();
+    if(result.redirect_url){ window.location.href = result.redirect_url; return; }
+    msg.className = 'msg error';
+    msg.textContent = 'Pesanan tersimpan, tapi link pembayaran gagal dibuat. Hubungi kami lewat WhatsApp dan sebutkan nama Anda.';
+  }catch(err){
+    msg.className = 'msg error';
+    msg.textContent = 'Pesanan tersimpan, tapi gagal membuka halaman pembayaran (' + err.message + '). Hubungi kami lewat WhatsApp.';
+  }
+  btn.textContent = 'Pesanan Tersimpan — Hubungi WhatsApp untuk Bayar';
+}
+
+document.getElementById('submitBtn').addEventListener('click', submitOrder);
+loadServices();
+</script>
+</body>
+</html>
